@@ -1,27 +1,37 @@
-                                                                                                                                                                                                                                                                                                                                                                                          interface TextareaProps {
+import type { FieldValues, Path } from "react-hook-form";
+
+interface TextareaProps<T extends FieldValues> {
     label: string;
-    nama: string;
+    name: Path<T>;
+    placeholder: string;
     register: any;
     error?: string;
 }
 
-const Textarea: React.FC<TextareaProps> = ({
+const Textarea = <T extends FieldValues>({
     label,
-    nama,
+    name,
+    placeholder,
     register,
     error,
-}) => {
+}: TextareaProps<T>) => {
     return (
-        <div className="flex flex-col gap-1 mb-4">
-            <label htmlFor={nama}>{label}</label>
+        <div className="space-y-1.5">
+            <label htmlFor={name} className="text-sm font-semibold text-slate-700">
+                {label}
+            </label>
             <textarea
-                id={nama}
-                {...register(nama)}
-                placeholder="Tulis bio oi"
+                id={name}
+                {...register(name)}
+                placeholder={placeholder}
                 rows={4}
-                className="border border-gray-200 p-2 rounded-2xl resize-none"
+                className={`w-full resize-none rounded-xl border px-3 py-2.5 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400
+                ${error
+                        ? "border-rose-400 bg-rose-50 focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
+                        : "border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    }`}
             />
-            {error && <p className="text-red-800 text-sm">{error}</p>}
+            {error && <p className="text-xs text-rose-600">{error}</p>}
         </div>
     );
 };

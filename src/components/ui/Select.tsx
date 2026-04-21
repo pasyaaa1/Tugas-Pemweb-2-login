@@ -1,73 +1,60 @@
-import { useState } from "react";
+import type { ChangeEvent } from "react";
+import type { FieldValues, Path } from "react-hook-form";
 
-interface InputSelectEventProps {
+interface SelectOption {
     label: string;
-    nama: string;
+    value: string;
+}
+
+interface InputSelectEventProps<T extends FieldValues> {
+    label: string;
+    name: Path<T>;
+    options: SelectOption[];
+    placeholder?: string;
     register: any;
     setValue: any;
     error?: string;
-    placeholder?: string;
 }
 
-const events = ["Workshop", "Seminar", "IT Competition"] as const;
-
-const InputSelectEvent: React.FC<InputSelectEventProps> = ({
+const InputSelectEvent = <T extends FieldValues>({
     label,
-    nama,
+    name,
+    options,
     register,
     setValue,
     error,
-    placeholder = "-- Pilih Event --",
-}) => {
-    const [open, setOpen] = useState(false);
-    const [selected, setSelected] = useState<string | null>(null);
-
-    const handleSelect = (event: string) => {
-        setSelected(event);
-        setValue(nama, event);
-        setOpen(false);
-    };
+    placeholder = "Pilih kategori event",
+}: InputSelectEventProps<T>) => {
 
     return (
-        <div className="flex flex-col gap-1 mb-4">
-            <label className="text-sm font-medium text-gray-700">{label}</label>
-
-            <input type="hidden" {...register(nama)} />
-
-            <button
-                type="button"
-                onClick={() => setOpen(!open)}
-                className={`border px-3 py-2.5 rounded-2xl bg-white text-left flex justify-between items-center text-sm transition-all
-            hover:border-gray-400
-            ${open ? "border-blue-500 ring-2 ring-blue-100" : ""}
-            ${error ? "border-red-400 bg-red-50" : "border-gray-200"}
-        `}
+        <div className="space-y-1.5">
+            <label htmlFor={name} className="text-sm font-semibold text-slate-700">
+                {label}
+            </label>
+            <select
+                id={name}
+                defaultValue=""
+                {...register(name, {
+                    onChange: (event: ChangeEvent<HTMLSelectElement>) =>
+                        setValue(name, event.target.value as T[Path<T>], { shouldValidate: true }),
+                })}
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm text-slate-800 outline-none transition-all
+                ${error
+                        ? "border-rose-400 bg-rose-50 focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
+                        : "border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    }`}
             >
-                <span className={selected ? "text-gray-800" : "text-gray-400"}>
-                    {selected ?? placeholder}
-                </span>
-                <span className="text-gray-400 text-xs">{open ? "▲" : "▼"}</span>
-            </button>
+                <option value="" disabled>
+                    {placeholder}
+                </option>
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
 
-            {open && (
-                <div className="border border-gray-200 rounded-2xl bg-white shadow-lg overflow-hidden z-10">
-                    {events.map((event) => (
-                        <button
-                            key={event}
-                            type="button"
-                            onClick={() => handleSelect(event)}
-                            className={`w-full text-left px-4 py-3 text-sm transition-colors
-                        hover:bg-blue-50 hover:text-blue-600
-                        ${selected === event ? "bg-blue-100 text-blue-700 font-medium" : "text-gray-700"}
-                    `}
-                        >
-                            {event}
-                        </button>
-                    ))}
-                </div>
-            )}
-
-            {error && <p className="text-red-600 text-xs mt-0.5">{error}</p>}
+            {error && <p className="text-xs text-rose-600">{error}</p>}
         </div>
     );
 };
